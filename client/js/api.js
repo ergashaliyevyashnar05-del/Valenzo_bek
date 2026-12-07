@@ -257,7 +257,44 @@ function sanitizeUser(u) {
   };
 }
 
+async function tryBackendAuth(path, options = {}) {
+  try {
+    const res = await fetch(path, {
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      },
+      ...options
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.status === 404 || !contentType.includes('application/json')) {
+      return { available: false };
+    }
+    const payload = await res.json().catch(() => null);
+    if (!payload) return { available: false };
+    if (!res.ok || !payload.ok) {
+      const err = new Error(payload?.error?.message || `Xatolik (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return { available: true, data: payload.data };
+  } catch (err) {
+    if (err && typeof err.status === 'number') throw err;
+    return { available: false };
+  }
+}
+
 export async function registerUser({ name, email, phone = '', password }) {
+  const backend = await tryBackendAuth('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, phone, password })
+  });
+  if (backend.available) {
+    return backend.data.user;
+  }
+
   const cleanEmail = String(email || '').trim().toLowerCase();
   const users = readJsonStorage(USERS_STORAGE_KEY, []);
   if (users.some(u => u.email === cleanEmail)) {
@@ -281,6 +318,14 @@ export async function registerUser({ name, email, phone = '', password }) {
 }
 
 export async function loginUser({ email, password }) {
+  const backend = await tryBackendAuth('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+  if (backend.available) {
+    return backend.data.user;
+  }
+
   const cleanEmail = String(email || '').trim().toLowerCase();
   const users = readJsonStorage(USERS_STORAGE_KEY, []);
   const found = users.find(u => u.email === cleanEmail && u.password === String(password || ''));
@@ -292,10 +337,16 @@ export async function loginUser({ email, password }) {
 }
 
 export async function logoutUser() {
+  await tryBackendAuth('/api/auth/logout', { method: 'POST' }).catch(() => null);
   localStorage.removeItem(SESSION_STORAGE_KEY);
 }
 
 export async function getCurrentUser() {
+  const backend = await tryBackendAuth('/api/auth/me');
+  if (backend.available) {
+    return backend.data.user;
+  }
+
   const sessionId = readJsonStorage(SESSION_STORAGE_KEY, null);
   if (!sessionId) return null;
   const users = readJsonStorage(USERS_STORAGE_KEY, []);

@@ -33,7 +33,15 @@
 
           <div class="form-group">
             <label for="admin-password" class="form-label">Parol</label>
-            <input type="password" id="admin-password" class="form-input" autocomplete="current-password" placeholder="••••••" required>
+            <div class="form-password-wrap">
+              <input type="password" id="admin-password" class="form-input" autocomplete="current-password" placeholder="••••••" required>
+              <button type="button" id="toggle-admin-password" class="form-password-toggle" aria-label="Parolni koʻrsatish" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="auth-form__actions">

@@ -87,3 +87,42 @@
 .form--dark .form-textarea:focus {
   border-bottom-color: var(--color-on-dark);
 }
+
+/* Password Visibility Toggle */
+.form-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-password-wrap .form-input {
+  padding-right: 44px;
+}
+
+.form-password-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  color: var(--color-ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.form-password-toggle:hover,
+.form-password-toggle:focus-visible {
+  color: var(--color-ink);
+  outline: none;
+}
+
+.form-password-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
