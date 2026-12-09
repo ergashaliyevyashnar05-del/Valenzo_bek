@@ -35,24 +35,27 @@
     <div class="container site-header__inner">
       <!-- Brand Logo -->
       <a href="/index.html" class="site-logo" data-brand>VALENZO</a>
-
       <!-- Desktop Navigation -->
       <nav class="site-nav" aria-label="Asosiy menyu">
-        <a href="/shop.html?sort=newest" class="site-nav__link">Yangi</a>
-        <a href="/shop.html?category=suits" class="site-nav__link">Kostyumlar</a>
-        <a href="/shop.html?category=shirts" class="site-nav__link">Koʻylaklar</a>
-        <a href="/shop.html?category=knitwear" class="site-nav__link">Trikotaj</a>
-        <a href="/shop.html?category=outerwear" class="site-nav__link">Ustki kiyim</a>
+        <a href="/shop.html" class="site-nav__link">Katalog</a>
+        <a href="/shop.html?category=kastyum-shim" class="site-nav__link">Kastyum Shim</a>
+        <a href="/shop.html?category=sviter" class="site-nav__link">Sviter</a>
         <a href="/pages/journal.html" class="site-nav__link">Jurnal</a>
       </nav>
 
+      <!-- Header Live Search -->
+      <div class="header-search">
+        <input type="search" class="header-search__input" placeholder="Qidirish..." aria-label="Mahsulot qidirish" autocomplete="off">
+        <div class="header-search__results" role="listbox"></div>
+      </div>
+
       <!-- Utility Actions -->
       <div class="site-utility">
-        <a href="/shop.html" class="site-utility__link">Qidiruv</a>
-        <span class="site-utility__divider">·</span>
-        <a href="/pages/contact.html" class="site-utility__link">Aloqa</a>
-        <span class="site-utility__divider">·</span>
         <a href="/cart.html" class="site-utility__link" data-cart-trigger>Savat (0)</a>
+        <span class="site-utility__divider">·</span>
+        <button type="button" class="header-lang-btn" aria-label="Tilni almashtirish">UZ</button>
+        <span class="site-utility__divider">·</span>
+        <button type="button" class="site-utility__link site-utility__menu-btn" data-action="toggle-mobile-menu" aria-label="Menyuni ochish">Menyu</button>
       </div>
 
       <!-- Mobile Actions -->
@@ -72,10 +75,10 @@
     </div>
     <nav class="mobile-menu-modal__nav">
       <a href="/shop.html" class="mobile-menu-modal__link">Katalog</a>
-      <a href="/shop.html?category=suits" class="mobile-menu-modal__link">Kostyumlar</a>
-      <a href="/shop.html?category=shirts" class="mobile-menu-modal__link">Koʻylaklar</a>
-      <a href="/shop.html?category=knitwear" class="mobile-menu-modal__link">Trikotaj</a>
-      <a href="/shop.html?category=outerwear" class="mobile-menu-modal__link">Ustki kiyim</a>
+      <a href="/shop.html?category=kastyum-shim" class="mobile-menu-modal__link">Kostyumlar</a>
+      <a href="/shop.html?category=amerkanka" class="mobile-menu-modal__link">Koʻylaklar</a>
+      <a href="/shop.html?category=sviter" class="mobile-menu-modal__link">Trikotaj</a>
+      <a href="/shop.html?category=kurtka" class="mobile-menu-modal__link">Ustki kiyim</a>
       <a href="/pages/journal.html" class="mobile-menu-modal__link">Jurnal</a>
       <a href="/pages/about.html" class="mobile-menu-modal__link" style="font-size: 1.25rem; opacity: 0.7;">Biz haqimizda</a>
     </nav>
@@ -140,7 +143,7 @@
 
         <div class="grid-3">
           <!-- Category 1: Kostyumlar -->
-          <a href="/shop.html?category=suits" class="category-tile" data-reveal>
+          <a href="/shop.html?category=kastyum-shim" class="category-tile" data-reveal>
             <div class="category-tile__media">
               <img src="/assets/images/suits-4.jpg" alt="Klassik Kostyumlar" loading="lazy" class="home-media-img">
             </div>
@@ -152,7 +155,7 @@
           </a>
 
           <!-- Category 2: Ko'ylaklar -->
-          <a href="/shop.html?category=shirts" class="category-tile" data-reveal>
+          <a href="/shop.html?category=amerkanka" class="category-tile" data-reveal>
             <div class="category-tile__media">
               <img src="/assets/images/shirts-3.jpg" alt="Paxta Koʻylaklar" loading="lazy" class="home-media-img">
             </div>
@@ -164,7 +167,7 @@
           </a>
 
           <!-- Category 3: Trikotaj -->
-          <a href="/shop.html?category=knitwear" class="category-tile" data-reveal>
+          <a href="/shop.html?category=sviter" class="category-tile" data-reveal>
             <div class="category-tile__media">
               <img src="/assets/images/knitwear-1.jpg" alt="Merinos & Kashmir Trikotaj" loading="lazy" class="home-media-img">
             </div>
@@ -307,11 +310,11 @@
             <h4 class="footer-col__heading">Kolleksiya</h4>
             <ul class="footer-col__links">
               <li><a href="/shop.html" class="footer-col__link">Barcha kiyimlar</a></li>
-              <li><a href="/shop.html?category=suits" class="footer-col__link">Kostyumlar</a></li>
-              <li><a href="/shop.html?category=shirts" class="footer-col__link">Koʻylaklar</a></li>
-              <li><a href="/shop.html?category=knitwear" class="footer-col__link">Trikotaj</a></li>
-              <li><a href="/shop.html?category=outerwear" class="footer-col__link">Ustki kiyim</a></li>
-              <li><a href="/shop.html?category=accessories" class="footer-col__link">Aksessuarlar</a></li>
+              <li><a href="/shop.html?category=kastyum-shim" class="footer-col__link">Kostyumlar</a></li>
+              <li><a href="/shop.html?category=amerkanka" class="footer-col__link">Koʻylaklar</a></li>
+              <li><a href="/shop.html?category=sviter" class="footer-col__link">Trikotaj</a></li>
+              <li><a href="/shop.html?category=kurtka" class="footer-col__link">Ustki kiyim</a></li>
+              <li><a href="/shop.html?category=barsofka" class="footer-col__link">Aksessuarlar</a></li>
             </ul>
           </div>
 

@@ -9,8 +9,8 @@ const LANG_KEY = 'valenzo_lang';
 const DICTIONARY = {
   uz: {
     nav_catalog: 'Katalog',
-    nav_suits: 'Kostyumlar',
-    nav_shirts: 'Koʻylaklar',
+    nav_suits: 'Kastyum Shim',
+    nav_shirts: 'Sviter',
     nav_journal: 'Jurnal',
     search_placeholder: 'Qidirish...',
     cart_word: 'Savat',

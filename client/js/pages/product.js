@@ -78,30 +78,93 @@ async function loadProduct() {
 
   // Populate basic fields
   const mainMedia = document.getElementById('product-main-media');
-  if (mainMedia && currentProduct.images?.[0]) {
+  const thumbsWrap = document.getElementById('product-thumbs');
+  const images = Array.isArray(currentProduct.images) ? currentProduct.images.filter(Boolean) : [];
+  let activeImgUrl = images[0] || '';
+
+  if (mainMedia && activeImgUrl) {
     elements.mediaTitle.style.display = 'none';
     let imgEl = mainMedia.querySelector('img.product-gallery__img');
     if (!imgEl) {
       imgEl = document.createElement('img');
       imgEl.className = 'product-gallery__img';
-      imgEl.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
       mainMedia.insertBefore(imgEl, mainMedia.firstChild);
     }
-    imgEl.src = currentProduct.images[0];
+    imgEl.src = activeImgUrl;
     imgEl.alt = currentProduct.name;
+
+    // Populate real thumbnails
+    if (thumbsWrap) {
+      if (images.length > 0) {
+        thumbsWrap.innerHTML = images.map((url, idx) => `
+          <button type="button" class="product-thumb${idx === 0 ? ' active' : ''}" data-thumb-idx="${idx}" aria-label="Rasm ${idx + 1}">
+            <img src="${url}" alt="${currentProduct.name} — ${idx + 1}" loading="lazy">
+          </button>
+        `).join('');
+        thumbsWrap.querySelectorAll('.product-thumb').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.thumbIdx);
+            activeImgUrl = images[idx];
+            imgEl.src = activeImgUrl;
+            thumbsWrap.querySelectorAll('.product-thumb').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+      } else {
+        thumbsWrap.innerHTML = '';
+      }
+    }
+
+    // Hover zoom on main image (desktop / fine pointer)
+    mainMedia.addEventListener('mousemove', (e) => {
+      if (window.matchMedia('(pointer: fine)').matches) {
+        const rect = mainMedia.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        imgEl.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+        mainMedia.classList.add('is-zooming');
+      }
+    });
+    mainMedia.addEventListener('mouseleave', () => {
+      mainMedia.classList.remove('is-zooming');
+      imgEl.style.transformOrigin = 'center center';
+    });
 
     const lb = document.getElementById('product-lightbox');
     const lbImg = document.getElementById('product-lightbox-img');
     const lbClose = document.getElementById('product-lightbox-close');
     if (lb && lbImg) {
       mainMedia.onclick = () => {
-        lbImg.src = currentProduct.images[0];
+        lbImg.src = activeImgUrl;
         lbImg.alt = currentProduct.name;
+        lbImg.classList.remove('is-zoomed');
+        lbImg.style.transformOrigin = 'center center';
         lb.hidden = false;
         document.body.style.overflow = 'hidden';
       };
+      lbImg.onclick = (e) => {
+        e.stopPropagation();
+        const willZoom = !lbImg.classList.contains('is-zoomed');
+        if (willZoom) {
+          const rect = lbImg.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          lbImg.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+        } else {
+          lbImg.style.transformOrigin = 'center center';
+        }
+        lbImg.classList.toggle('is-zoomed', willZoom);
+      };
+      lbImg.addEventListener('mousemove', (e) => {
+        if (!lbImg.classList.contains('is-zoomed')) return;
+        const rect = lbImg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        lbImg.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+      });
       const closeLb = () => {
         lb.hidden = true;
+        lbImg.classList.remove('is-zoomed');
         document.body.style.overflow = '';
       };
       if (lbClose) lbClose.onclick = closeLb;

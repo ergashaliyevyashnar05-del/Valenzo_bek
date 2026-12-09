@@ -36,12 +36,25 @@ function initCleanDesktopNav() {
 
   const links = [
     { href: '/shop.html', label: 'Katalog' },
-    { href: '/shop.html?category=suits', label: 'Kostyumlar' },
-    { href: '/shop.html?category=shirts', label: 'Koʻylaklar' },
+    { href: '/shop.html?category=kastyum-shim', label: 'Kastyum Shim' },
+    { href: '/shop.html?category=sviter', label: 'Sviter' },
     { href: '/pages/journal.html', label: 'Jurnal' }
   ];
 
   const currentFull = window.location.pathname + window.location.search;
+  const existingLinks = Array.from(nav.querySelectorAll('.site-nav__link'));
+  const matchesTarget = existingLinks.length === links.length
+    && existingLinks.every((el, idx) => el.getAttribute('href') === links[idx].href);
+
+  if (matchesTarget) {
+    existingLinks.forEach((el, idx) => {
+      const href = links[idx].href;
+      const isActive = currentFull === href || (href === '/shop.html' && window.location.pathname === '/shop.html' && !window.location.search);
+      el.classList.toggle('active', isActive);
+    });
+    return;
+  }
+
   nav.innerHTML = links.map((item) => {
     const isActive = currentFull === item.href || (item.href === '/shop.html' && window.location.pathname === '/shop.html' && !window.location.search);
     return `<a href="${item.href}" class="site-nav__link${isActive ? ' active' : ''}">${item.label}</a>`;
@@ -76,15 +89,18 @@ export function injectBrandNames() {
 function initHeaderSearch() {
   const inner = document.querySelector('.site-header__inner');
   const utility = document.querySelector('.site-utility');
-  if (!inner || !utility || inner.querySelector('.header-search')) return;
+  if (!inner || !utility) return;
 
-  const wrap = document.createElement('div');
-  wrap.className = 'header-search';
-  wrap.innerHTML = `
-    <input type="search" class="header-search__input" placeholder="Qidirish..." aria-label="Mahsulot qidirish" autocomplete="off">
-    <div class="header-search__results" role="listbox"></div>
-  `;
-  inner.insertBefore(wrap, utility);
+  let wrap = inner.querySelector('.header-search');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.className = 'header-search';
+    wrap.innerHTML = `
+      <input type="search" class="header-search__input" placeholder="Qidirish..." aria-label="Mahsulot qidirish" autocomplete="off">
+      <div class="header-search__results" role="listbox"></div>
+    `;
+    inner.insertBefore(wrap, utility);
+  }
 
   const input = wrap.querySelector('.header-search__input');
   const resultsEl = wrap.querySelector('.header-search__results');
@@ -110,7 +126,7 @@ function initHeaderSearch() {
         } else {
           resultsEl.innerHTML = products.map(p => `
             <a href="/product.html?slug=${encodeURIComponent(p.slug)}" class="header-search__item">
-              ${p.images?.[0] ? `<img src="/${p.images[0].replace(/^\//, '')}" alt="" class="header-search__thumb">` : ''}
+              ${p.images?.[0] ? `<img src="${p.images[0].startsWith('http') ? p.images[0] : '/' + p.images[0].replace(/^\//, '')}" alt="" class="header-search__thumb">` : ''}
               <div>
                 <div class="header-search__name">${p.name}</div>
                 <div class="header-search__price">${formatPrice(p.price)}</div>
@@ -147,6 +163,25 @@ function initDesktopUtilityMenu() {
   const desktopUtility = document.querySelector('.site-utility');
   if (!desktopUtility) return;
 
+  const langs = ['UZ', 'RU', 'EN'];
+  let langIdx = Math.max(0, langs.indexOf(getCurrentLang()));
+
+  const existingLangBtn = desktopUtility.querySelector('.header-lang-btn');
+  const existingMenuBtn = desktopUtility.querySelector('.site-utility__menu-btn');
+
+  if (existingLangBtn && existingMenuBtn) {
+    existingLangBtn.textContent = langs[langIdx];
+    if (!existingLangBtn.dataset.bound) {
+      existingLangBtn.dataset.bound = '1';
+      existingLangBtn.addEventListener('click', () => {
+        langIdx = (langIdx + 1) % langs.length;
+        const next = setCurrentLang(langs[langIdx]);
+        existingLangBtn.textContent = next;
+      });
+    }
+    return;
+  }
+
   const cartTrigger = desktopUtility.querySelector('[data-cart-trigger]')
     || Array.from(desktopUtility.querySelectorAll('.site-utility__link')).find(
       el => el.textContent.trim().toLowerCase().startsWith('savat')
@@ -165,10 +200,9 @@ function initDesktopUtilityMenu() {
   const langBtn = document.createElement('button');
   langBtn.type = 'button';
   langBtn.className = 'header-lang-btn';
-  const langs = ['UZ', 'RU', 'EN'];
-  let langIdx = Math.max(0, langs.indexOf(getCurrentLang()));
   langBtn.textContent = langs[langIdx];
   langBtn.setAttribute('aria-label', 'Tilni almashtirish');
+  langBtn.dataset.bound = '1';
   langBtn.addEventListener('click', () => {
     langIdx = (langIdx + 1) % langs.length;
     const next = setCurrentLang(langs[langIdx]);

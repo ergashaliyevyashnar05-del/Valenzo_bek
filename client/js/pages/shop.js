@@ -21,6 +21,7 @@ const elements = {
   count: document.getElementById('results-count'),
   title: document.getElementById('catalog-title'),
   desc: document.getElementById('catalog-desc'),
+  categorySelect: document.getElementById('filter-category'),
   sizeSelect: document.getElementById('filter-size'),
   priceSelect: document.getElementById('filter-price'),
   sortSelect: document.getElementById('sort-by'),
@@ -75,6 +76,24 @@ function syncControls() {
     const linkCat = linkParams.get('category') || 'all';
     link.classList.toggle('active', linkCat === currentParams.category);
   });
+
+  // Category select
+  if (elements.categorySelect) {
+    getCategories().then((cats) => {
+      const opts = ['<option value="all">Barchasi</option>'].concat(
+        cats.map(c => `<option value="${c.slug}">${c.name}</option>`)
+      );
+      elements.categorySelect.innerHTML = opts.join('');
+      elements.categorySelect.value = currentParams.category;
+    }).catch(() => {});
+
+    elements.categorySelect.addEventListener('change', (e) => {
+      currentParams.category = e.target.value;
+      updateURL();
+      syncControls();
+      loadAndRenderProducts();
+    });
+  }
 
   // Sort select
   if (elements.sortSelect) {
@@ -223,6 +242,24 @@ function initEvents() {
     });
   }
 
+  // Category select
+  if (elements.categorySelect) {
+    getCategories().then((cats) => {
+      const opts = ['<option value="all">Barchasi</option>'].concat(
+        cats.map(c => `<option value="${c.slug}">${c.name}</option>`)
+      );
+      elements.categorySelect.innerHTML = opts.join('');
+      elements.categorySelect.value = currentParams.category;
+    }).catch(() => {});
+
+    elements.categorySelect.addEventListener('change', (e) => {
+      currentParams.category = e.target.value;
+      updateURL();
+      syncControls();
+      loadAndRenderProducts();
+    });
+  }
+
   // Sort select change
   elements.sortSelect.addEventListener('change', (e) => {
     currentParams.sort = e.target.value;
@@ -238,6 +275,7 @@ function initEvents() {
       currentParams.search = '';
       currentParams.size = 'all';
       currentParams.maxPrice = 0;
+      if (elements.categorySelect) elements.categorySelect.value = 'all';
       if (elements.sizeSelect) elements.sizeSelect.value = 'all';
       if (elements.priceSelect) elements.priceSelect.value = '0';
       syncControls();

@@ -39,6 +39,7 @@ async function seedDatabase({ onlyIfEmpty = false } = {}) {
       slug = excluded.slug,
       name = excluded.name,
       description = excluded.description,
+      image = excluded.image,
       sort_order = excluded.sort_order
   `);
 
@@ -79,6 +80,16 @@ async function seedDatabase({ onlyIfEmpty = false } = {}) {
   `);
 
   const seedTransaction = db.transaction(() => {
+    if (!onlyIfEmpty) {
+      const orderItemCount = db.prepare('SELECT COUNT(*) AS count FROM order_items').get().count;
+      if (orderItemCount === 0) {
+        db.prepare('DELETE FROM product_images').run();
+        db.prepare('DELETE FROM variants').run();
+        db.prepare('DELETE FROM products').run();
+        db.prepare('DELETE FROM categories').run();
+      }
+    }
+
     categories.forEach((cat, idx) => {
       insertCategory.run({
         id: cat.id,
